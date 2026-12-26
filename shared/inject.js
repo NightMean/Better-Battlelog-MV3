@@ -29,9 +29,10 @@ function inject(document, version, folder, storage) {
     addStyle("style-general.css");
     addStyle(`style-${style}.css`);
 
-    // bblog.js reads the settings from this element.
+    // bblog.js reads the settings and the version from this element.
     const settings = document.createElement("div");
     settings.id = "bblog-storage-init";
+    settings.dataset.version = version;
     settings.style.display = "none";
     settings.textContent = JSON.stringify(storage);
     document.body.appendChild(settings);

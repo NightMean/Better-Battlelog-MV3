@@ -19,7 +19,16 @@ var BBLog = {
      *
      * @type String
      */
-    version: '5.3.2',
+    version: document.getElementById("bblog-storage-init").getAttribute("data-version"),
+
+    /**
+     * The GitHub repository that supplies new versions
+     *
+     * @type String
+     */
+    repositoryUrl: 'https://github.com/NightMean/Better-Battlelog-MV3',
+    manifestUrl: 'https://raw.githubusercontent.com/NightMean/Better-Battlelog-MV3/HEAD/manifest.json',
+
     build: 'Manifest v3 supported version by yakisova41',
 
     /**
@@ -468,30 +477,8 @@ var BBLog = {
             BBLog.initRequest(callbackBBLogApi);
         }
 
-        // check if bblog is updated
-       		var timernd = new Date().getTime();		    			
-			var urlshowi = "https://github.com/irussao/BBLogPlugins";            
-			try {
-			  $.when(
-				$.getScript( "https://irussao.github.io/bblogupdate.js?u="+timernd ),
-				$.Deferred(function( deferred ){
-				$( deferred.resolve );
-				})
-				).done(function(){					
-					if (BBLog.version != bblog.version) {
-						 BBLog.bblognewver = bblog.version;
-						 var bblogvideo = bblog.video;
-						 var bbloginfo = bblog.info;
-						 if (!BBLog.storage("updatepopup." + BBLog.version)) {			
-							BBLog.storage("updatepopup." + BBLog.version, 1);
-							BBLog.popup('news', BBLog.t("update.title").replace(/\{version\}/ig, bblog.version), '<div style="padding:10px; padding-top:0px; font-size:12px; text-align:center;">' + BBLog.t("update.text.1").replace(/\{hp\}/ig, '<a href="'+urlshowi+'" target="_blank">'+urlshowi+'</a>') + '<br/>Info: '+bbloginfo+'<br/><iframe width="640" height="360" src="'+bblogvideo+'" frameborder="0" allowfullscreen></iframe></div>');
-						 }
-					}
-			    });						
-            } catch (e) {
-                  console.error(e);
-            }
-			
+        BBLog.checkForUpdate();
+
         // detect viewport, bind to domchanges and replace anchors in viewport
         (function () {
             var func = function () {
@@ -516,6 +503,44 @@ var BBLog = {
         })();
 
         BBLog.handle("append.bblog.icon");
+    },
+
+    /**
+     * Compare this version with the manifest in the repository, at most once a day.
+     * The manifest is read as data, so the repository cannot run code in the page.
+     */
+    checkForUpdate: function () {
+        var check = BBLog.storage("update.check") || {};
+        var isNewer = function (version) {
+            var a = version.split("."), b = BBLog.version.split(".");
+            for (var i = 0; i < Math.max(a.length, b.length); i++) {
+                var difference = (parseInt(a[i]) || 0) - (parseInt(b[i]) || 0);
+                if (difference) return difference > 0;
+            }
+            return false;
+        };
+        var announce = function () {
+            if (!check.version || !isNewer(check.version)) return;
+            BBLog.bblognewver = check.version;
+            if (check.announced == check.version) return;
+            check.announced = check.version;
+            BBLog.storage("update.check", check);
+            BBLog.popup('news', 'BBLog ' + check.version + ' is available', '<div style="padding:10px; padding-top:0px; font-size:12px; text-align:center;">Get it from <a href="' + BBLog.repositoryUrl + '" target="_blank">' + BBLog.repositoryUrl + '</a></div>');
+        };
+        if (check.time > new Date().getTime() - 86400000) return announce();
+        check.time = new Date().getTime();
+        BBLog.storage("update.check", check);
+        fetch(BBLog.manifestUrl, { cache: "no-store" }).then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+        }).then(function (manifest) {
+            if (!/^\d+(\.\d+){0,3}$/.test(manifest.version)) throw new Error("Expected a version number, received " + manifest.version);
+            check.version = manifest.version;
+            BBLog.storage("update.check", check);
+            announce();
+        }).catch(function (error) {
+            console.warn("BBLog: could not check for a new version", error);
+        });
     },
 
     /**
@@ -572,8 +597,8 @@ var BBLog = {
                     var cont = e.find(".scrollArea");
                     cont.height($("#bblog-sidebar").height() - 20);
 					var newverhtml = "";					
-					if (BBLog.bblognewver != '0') newverhtml = "<br><a href='https://github.com/irussao/BBLogPlugins' target='_blank'>New version available! BBLog " + BBLog.bblognewver + "</a>";
-                    cont.append($('<div class="titleb"><center><a href="https://github.com/irussao/BBLogPlugins" target="_blank">Better Battlelog ' + BBLog.version + " </a>" + newverhtml +'</center></div>'));
+					if (BBLog.bblognewver != '0') newverhtml = "<br><a href='" + BBLog.repositoryUrl + "' target='_blank'>New version available! BBLog " + BBLog.bblognewver + "</a>";
+                    cont.append($('<div class="titleb"><center><a href="' + BBLog.repositoryUrl + '" target="_blank">Better Battlelog ' + BBLog.version + " </a>" + newverhtml +'</center></div>'));
 					// .on("click", function () { window.open('https://getbblog.com/forums/sitemap.html', '_blank'); }));
 					
                     cont.append($('<div class="importexport">')

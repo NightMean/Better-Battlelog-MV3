@@ -29,10 +29,11 @@ The two versions store their settings separately, so move them once:
 ## Differences from the Manifest V2 version
 
 - The features are the same. The BF3 weapon charts are now drawn locally, because Google closed the service that supplied them.
+- The extension looks for a new version in this repository once a day. It reads only the version number in `manifest.json`.
 - Settings are in `chrome.storage.local`. There is no background script.
 - The Google Charts loader is included. It still downloads the chart library from Google.
 
-BBLog still gets its version check, theme and plugin gallery, the code editor and the extended weapon information from `irussao.github.io`. The gallery request includes your soldier ID. Plugins and themes that you add load from their own addresses. Add only sources that you trust, because plugins run in your Battlelog session.
+BBLog still gets its theme and plugin gallery, the code editor and the extended weapon information from `irussao.github.io`. The gallery request includes your soldier ID. Plugins and themes that you add load from their own addresses. Add only sources that you trust, because plugins run in your Battlelog session.
 
 ## Credits
 
