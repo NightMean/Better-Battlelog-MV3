@@ -1,32 +1,47 @@
-function inject(document, version, folder, storage){
-    var style = null;
-    var el = null;
+/**
+ * Add the BBLog styles, settings and scripts to a Battlelog page.
+ * The scripts are extension files, because BBLog needs the page's own JavaScript objects.
+ */
+function inject(document, version, folder, storage) {
+    const has = (id) => !!document.getElementById(id);
 
-    if(document.getElementById("base-bf3-html") && !document.getElementById("base-bf3-body").className.match(/preorderbf4/)) style = "bf3-mohw";
-    if(document.getElementById("base-mohw-html")) style = "bf3-mohw";
-    if(document.getElementById("base-bf4-html")) style = "bf4";
-    if(document.getElementById("base-bfh-html")) style = "bfh";
+    let style = null;
+    if (has("base-bf3-html") && !document.getElementById("base-bf3-body")?.className.match(/preorderbf4/)) style = "bf3-mohw";
+    if (has("base-mohw-html")) style = "bf3-mohw";
+    if (has("base-bf4-html")) style = "bf4";
+    if (has("base-bfh-html")) style = "bfh";
+    if (!style) return;
 
-    if(!style) return;
+    const addStyle = (file) => {
+        const el = document.createElement("link");
+        el.rel = "stylesheet";
+        el.href = `${folder}/${file}?${version}`;
+        document.head.appendChild(el);
+    };
+    const addScript = (file) => {
+        const el = document.createElement("script");
+        el.src = `${folder}/${file}?${version}`;
+        // Run in the order added, so the data files are ready before bblog.js.
+        el.async = false;
+        document.head.appendChild(el);
+    };
 
-    el = document.createElement('link');
-    el.setAttribute('type', 'text/css');
-    el.setAttribute('rel', 'stylesheet');
-    el.setAttribute('href', folder+"/style-general.css?"+version);
-    document.head.appendChild(el);
+    addStyle("style-general.css");
+    addStyle(`style-${style}.css`);
 
-    el = document.createElement('link');
-    el.setAttribute('type', 'text/css');
-    el.setAttribute('rel', 'stylesheet');
-    el.setAttribute('href', folder+"/style-"+style+".css?"+version);
-    document.head.appendChild(el);
+    // bblog.js reads the settings from this element.
+    const settings = document.createElement("div");
+    settings.id = "bblog-storage-init";
+    settings.style.display = "none";
+    settings.textContent = JSON.stringify(storage);
+    document.body.appendChild(settings);
 
-
-    var str = JSON.stringify(storage);
-    el = document.createElement('div');
-    el.setAttribute('id', 'bblog-storage-init');
-    el.setAttribute("style", "display:none");
-    el.textContent = str;
-    document.body.appendChild(el);
-
+    addScript("bblog-translations-compressed.js");
+    if (has("base-bf3-html")) addScript("bblog-weapons-compressed.js");
+    if (has("base-bf4-html")) {
+        addScript("bblog-bf4weapons.js");
+        addScript("charts_loader.js");
+        addScript("html2canvas.min.js");
+    }
+    addScript("bblog.js");
 }

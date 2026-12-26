@@ -1,52 +1,22 @@
 /**
-* Init Better Battlog for chrome
-*/
+ * Content script entry: load the saved settings, start BBLog in the page and
+ * save the settings that BBLog posts back.
+ */
+const STORAGE_KEY = "BBLogStorage";
 
-const ivb = setInterval(() => {
-    if (!document.head || !document.body || !window || !window.postMessage) return;
-    clearInterval(ivb);
-  
-    const version = "5.3.2";
-  
-    // get settings from background page and than inject
-    const port = chrome.runtime.connect({ name: "storage" });
-    port.postMessage({ action: "get" });
-    port.onMessage.addListener((msg) => {
-      if (msg.action === "get") {
-        if(document.getElementById("base-bf4-html")){
-          sendInjectMsg(port, "bf4").then(
-            inject(window.document, version, chrome.runtime.getURL("shared"), msg.BBLogStorage)
-          );
-        }
-        if(document.getElementById("base-bf3-html")){
-          sendInjectMsg(port, "bf3")
-        }
-      }
+const waitForDocument = setInterval(async () => {
+    if (!document.head || !document.body) return;
+    clearInterval(waitForDocument);
+
+    window.addEventListener("message", (event) => {
+        if (event.source !== window || !event.data || event.data.action !== "store") return;
+        // The content script writes directly. A port to a service worker would close
+        // when Chrome stops the idle worker, and later saves would be lost.
+        chrome.storage.local.set({ [STORAGE_KEY]: event.data.data }).catch((error) => {
+            console.error("BBLog: could not save the settings", error);
+        });
     });
-  
-    window.addEventListener(
-      "message",
-      (event) => {
-        if (event.data.action === "store") {
-          port.postMessage({ action: "save", storageObject: event.data.data });
-        }
-      },
-      false
-    );
-  }, 5);
 
-
-function sendInjectMsg(port, game) {
-  return new Promise((resolve) => {
-    port.postMessage({ action: game });
-    const l = (msg) => {
-      if (msg.action === game) {
-        port.postMessage({ action: "load" });
-        port.onMessage.removeListener(l);
-        resolve(1);
-      }
-    }
-    port.onMessage.addListener(l);    
-  })
-
-}
+    const saved = await chrome.storage.local.get(STORAGE_KEY);
+    inject(document, chrome.runtime.getManifest().version, chrome.runtime.getURL("shared"), saved[STORAGE_KEY] || {});
+}, 5);
