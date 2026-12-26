@@ -99,7 +99,10 @@ var BBLog = {
         { "key": 'bfh.progression.improvements', "init": 1, "sections": { "bfh": 1 }, "group": "bfh" }
     ],
 
-	chk_url: '0',
+    // The weapon pages of irussao.github.io, shown in a sandboxed frame.
+    weaponFrame: function (weapon, height) {
+        return '<iframe sandbox="allow-scripts allow-same-origin allow-popups" src="https://irussao.github.io/bbloex.html?weapon=' + weapon + '&bblog=1" width="100%" height="' + height + '" scrolling="0" frameborder="none" style="border: none;overflow-y: hidden;"></iframe>';
+    },
 	BBWF: {},
 	bblognewver: '0',
 	
@@ -135,13 +138,6 @@ var BBLog = {
         if (BBLog.cache("init")) return;
 
         BBLog.cache("init", true);
-        // detect battlelog login attempt
-        if (window.location.hash == "#bblog-authenticate" && S.globalContext.session && S.globalContext.session.user) {
-            $("body").text();
-            window.location.href = BBLog.serviceUrl + "/auth/battlelogconnectcallback?id=" + S.globalContext.session.user.userId + "&gravatarMd5=" + S.globalContext.session.user.gravatarMd5 + "&name=" + encodeURIComponent(S.globalContext.session.user.username);
-            return false;
-        }
-			
         // detect browser
         BBLog.cache("browser", "ff");
         if (navigator.appVersion.match(/Chrome/)) BBLog.cache("browser", "chrome");
@@ -228,13 +224,6 @@ var BBLog = {
                 $(this).css("right", "10px").css("left", "");
             }
         }));
-        // developer language
-        BBLog.storage("developer.language", 0);
-        if (sessionStorage.getItem("bblog-dev-language")) {
-            BBLogTranslations = JSON.parse(sessionStorage.getItem("bblog-dev-language"));
-            base.showReceipt("BBLog Developer language is active. Untick Developer Language to return to the normal state");
-            BBLog.storage("developer.language", 1);
-        }
         var timeCache = Date.parse(new Date().toUTCString()) / 1000;
         timeCache = Math.floor(timeCache / 10000) * 10000;
         BBLog.cache("time.cache.value", timeCache);
@@ -269,13 +258,7 @@ var BBLog = {
             }
         })();		
 		
-		// check url for extended weapon information
-		if (BBLog.chk_url == '0' && (BBLog.cache("mode") == "bf4")){
-		  $.get("https://irussao.github.io/index.html").done(function () {
-			  BBLog.chk_url = "https://irussao.github.io/bbloex.html";
-		  }).fail(function () {
-			  BBLog.chk_url = "https://jnjsh7rkprx40kalmasbdq-on.drv.tw/sym/index.html";
-		  });
+		if (BBLog.cache("mode") == "bf4") {
 		  // weapon fast access
 		  var wpnkey = "";
 		  var BBLogWeaponsFast = JSON.parse(JSON.stringify(BBLogbf4Weapons));
@@ -417,11 +400,6 @@ var BBLog = {
                 BBLog.storage("last.api.call." + BBLog.version, new Date().getTime() / 1000);
             }
             BBLog.storage("init.data", data);
-
-            var username = BBLog.cache("account.name");
-            if (BBLog.searchInObject(data.team, null, username)) {
-                BBLog.configKeys.push({ "key": "developer.language", "init": 0, "group": "bblog" });				
-            }
         }
 
         // check if api call is cached, if yes load from storage
@@ -697,25 +675,8 @@ var BBLog = {
                 }));
                 break;
             case "onchange.config":
-                switch (data.key) {
-                    case "developer.language":
-                        if (data.value) {
-                            base.showReceipt("Loading... Please wait... Page reload automatically");
-                            $.getScript(BBLog.serviceUrl + "/dev/addon-translations.js", function () {
-                                base.showReceipt("Reloading now");
-                                sessionStorage.setItem("bblog-dev-language", JSON.stringify(BBLogTranslations));
-                                window.location.href = BBLog.getCleanUrl();
-                            });
-                        } else {
-                            base.showReceipt("Reloading now");
-                            sessionStorage.removeItem("bblog-dev-language");
-                            window.location.href = BBLog.getCleanUrl();
-                        }
-                        break;
-                    default:
-                        BBLog.handle("domchange.browsercall");
-                        base.showReceipt(BBLog.t("reload.required") + " (F5)");
-                }
+                BBLog.handle("domchange.browsercall");
+                base.showReceipt(BBLog.t("reload.required") + " (F5)");
                 break;
             case "advanced.option.favorites":
 
@@ -2217,51 +2178,10 @@ var BBLog = {
                         $("#bblog-ass").trigger("update");
                     }
                 });
-                var handleApiAssignmentCallback = function (data) {
-                    var valid = true;
-                    if (!data || !data.assignments) valid = false;
-                    if (valid && typeof data.assignments[6] != "undefined") {
-                        assignments[6].requirements[0].have = data.assignments[6][0];
-                        assignments[6].requirements[1].have = data.assignments[6][1];
-                    }
-                    if (valid && typeof data.assignments[7] != "undefined") {
-                        assignments[7].requirements[0].have = data.assignments[7];
-                    }
-                    if (valid && typeof data.assignments[12] != "undefined") {
-                        for (var i in data.assignments[12]) assignments[12]["requirements"][i].have = data.assignments[12][i];
-                    }
-                    if (valid && typeof data.assignments[15] != "undefined") {
-                        assignments[15].requirements[0].have = data.assignments[15];
-                    }
-                    assignments[6].ready = true;
-                    assignments[7].ready = true;
-                    assignments[12].ready = true;
-                    assignments[15].ready = true;
-                    $("#bblog-ass").trigger("update");
-                };
-                // check new battlereports for the current logged in user
-                if (userId == BBLog.cache("soldier.id")) {
-                    var url = "/bf3/" + BBLog.cache("battlelog.language") + "battlereport/loadLatestPlayerPreviews/5/";
-                    BBLog.handle("json.from.battlelog", {
-                        "url": url, callback: function (data) {
-                            var reportIds = {};
-                            for (var i in data.data) {
-                                reportIds[data.data[i].reportId] = [data.data[i].reportId, data.data[i].platform, data.data[i].personaId];
-                            }
-                            $.getJSON(BBLog.serviceUrl + "/en/api/bf3.assignments.process?jsoncallback=?", {
-                                username: BBLog.cache("soldier.name"),
-                                userId: BBLog.cache("soldier.id"),
-                                reportIds: reportIds,
-                                version: BBLog.version,
-                            }, handleApiAssignmentCallback);
-                        }
-                    });
-                } else {
-                    $.getJSON(BBLog.serviceUrl + "/en/api/bf3.assignments.load?jsoncallback=?", {
-                        username: username,
-                        userId: userId
-                    }, handleApiAssignmentCallback);
-                }
+                // These four counted battle reports on the getbblog.com server, which is gone.
+                [6, 7, 12, 15].forEach(function (id) {
+                    assignments[id].ready = true;
+                });
 
                 $("#assignments-progress").append('<li><a href="#bblog-ass" id="bblog-ass-link">Better Battlelog (<span id="bblog-sum-solved"></span>/<span id="bblog-sum-all"></span>)</a></li>');
                 $(".assignments-container").append('<div class="assignments-group" id="bblog-ass"><h1>Better Battlelog</h1><div class="bblog-ass-info">' + BBLog.t("ass.info") + '</div><div class="assignments_list col-2"></div><div class="col-2 assignments_details"></div></div><div class="clear"></div>');
@@ -3854,7 +3774,7 @@ var BBLog = {
 					var bcode = '</a><div id="bblog-hitbox" style="float: left; position: relative; left: '+btnleft+'px; top: 12px;"><input id="bblog-weapon-stats-btn" type="button" class="btn btn-tiny" value="Damage &amp; Hitbox Information"></div>';
 					overcodetest = $("#overview-info div[class=clear]").first();
 					overcodetest.before($(bcode).on("click", function () { 				
-						BBLog.popup('weapon-info', 'Damage & Hitbox Information', '<center><iframe id="htmlsource" src="'+BBLog.chk_url+'?weapon=damage-hitbox&bblog=1" width="100%" height="920" scrolling="0" frameborder="none" style="border: none;overflow-y: hidden;"></iframe></center>');
+						BBLog.popup('weapon-info', 'Damage & Hitbox Information', '<center>'+BBLog.weaponFrame('damage-hitbox', 920)+'</center>');
 					}));
 				  }		 
 		     }	
@@ -4130,7 +4050,7 @@ var BBLog = {
 							var htmlloadoutend = "</div>";
 							var htmlloadout = " "+dmginfo+" "+ggscript+" "+symdata;						
 							var htmlcredit = '<center><span style="color:#ADFF2E;">Screenshots from <a href="https://www.symthic.com" target="_blank">www.symthic.com</a> and <a href="https://sym.gg" target="_blank">sym.gg</a></center>';
-							var htmlframe = '<center><iframe id="htmlsourceweapon" src="'+BBLog.chk_url+'?weapon='+wpnslug+'&bblog=1" width="100%" height="1920" scrolling="0" frameborder="none" style="border: none;overflow-y: hidden;"></iframe></center><div style="float:left">'+htmlcredit+'</div>';
+							var htmlframe = '<center>'+BBLog.weaponFrame(wpnslug, 1920)+'</center><div style="float:left">'+htmlcredit+'</div>';
 							BBLog.popup('weapon-info', BBLog.t("bf3.weapons.info") + ": " + wpnslug.toUpperCase(), '<div style="margin-top: -10px;width:100%;">'+htmlloadout+htmlframe+htmlloadoutend+'</div>'+drawchart); 
 								
 							})); 	
@@ -4841,13 +4761,6 @@ var BBLog = {
 							</div>
 							
 <script type="text/javascript">
-var updatescore = new Date();
-updatescore = updatescore.getDay() + 1;
-var cscore = document.createElement('script');
-        cscore.setAttribute('type', 'text/javascript');
-        cscore.setAttribute('src', "https://irussao.github.io/bbl/cheatscore.js?v=`+BBLog.version+`1&up="+updatescore);
-        document.head.appendChild(cscore);
-
 function showcheatscoress(ele, what) {
 	var cheassa = document.getElementById('cheatscorea');
 	var cheassb = document.getElementById('showcheatss');
@@ -4868,7 +4781,7 @@ function showcheatscoress(ele, what) {
 
 							htmlstats += playerweapon;
 							symdata = bofinfo+symdata;
-							var htmlframe = '<div style="margin-top: -16px;" data-html2canvas-ignore>'+symdata+'<center><iframe id="htmlsourceweapon" src="'+BBLog.chk_url+'?weapon='+weapon+'&bblog=1" width="100%" height="1920" scrolling="0" frameborder="none" style="border: none;overflow-y: hidden;"></iframe></center></div>';
+							var htmlframe = '<div style="margin-top: -16px;" data-html2canvas-ignore>'+symdata+'<center>'+BBLog.weaponFrame(weapon, 1920)+'</center></div>';
 							BBLog.popup('weapon-info', BBLog.t("bf3.weapons.info") + ": " + weaponori.toUpperCase(), '<div style="margin-top: -10px;">'+htmlstats+'</div></div>'+htmlframe+htmlcredit); 
                           }
 						
