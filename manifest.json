@@ -51,6 +51,7 @@
             "shared/img/filterset.png",
             "shared/sounds/radar-1.ogg",
             "shared/charts_loader.js",
+            "shared/ace/*.js",
             "shared/bblog-bf4weapons.js",
             "shared/html2canvas.min.js",
             "shared/img/battlefield4-damage.png",

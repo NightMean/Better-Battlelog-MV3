@@ -22,6 +22,11 @@ var BBLog = {
     version: document.getElementById("bblog-storage-init").getAttribute("data-version"),
 
     /**
+     * Address of the extension's shared folder, for files that load on demand
+     */
+    folder: document.getElementById("bblog-storage-init").getAttribute("data-folder"),
+
+    /**
      * The GitHub repository that supplies new versions
      *
      * @type String
@@ -1016,10 +1021,11 @@ var BBLog = {
                 break;
             case "_advanced.option.editor.add":
                 var editor = null;
-                if (typeof ace == "undefined") { // url: BBLog.serviceUrl + "/ace/ace.js",
+                if (typeof ace == "undefined") {
                     $.ajax({
-						url: "https://irussao.github.io/bbl/api/ace.js",
-                        dataType: "script"
+                        url: BBLog.folder + "/ace/ace.js",
+                        dataType: "script",
+                        cache: true
                     });
                 }
                 data.container.append($('<div id="bblog-code-editor-receipt">'));
@@ -1082,6 +1088,7 @@ var BBLog = {
                 var iv = setInterval(function () {
                     if (typeof ace == "undefined") return;
                     clearInterval(iv);
+                    ace.config.set("basePath", BBLog.folder + "/ace");
                     editor = ace.edit("bblog-code-editor");
                     editor.setTheme("ace/theme/chrome");
                     if (data.type == "plugin") editor.getSession().setMode("ace/mode/javascript");
