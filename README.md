@@ -1,7 +1,7 @@
 <div align="center">
   <img src="shared/img/icon128.png" alt="Better Battlelog icon" width="110">
   <h1>Better Battlelog MV3</h1>
-  <p>The Better Battlelog (BBLog) 5.3.2 browser extension for current Chrome versions. It adds true player counts, server filters, weapon data, themes and plugins to Battlelog for Battlefield 3, Battlefield 4 and Battlefield Hardline.</p>
+  <p>The Better Battlelog (BBLog) browser extension for current Chrome versions, based on BBLog 5.3.2. It adds true player counts, server filters, weapon data, themes and plugins to Battlelog for Battlefield 3, Battlefield 4 and Battlefield Hardline.</p>
   <p>
     <a href="https://github.com/NightMean/Better-Battlelog-MV3/releases/latest"><img src="https://img.shields.io/github/v/release/NightMean/Better-Battlelog-MV3?style=flat" alt="GitHub Release"></a>
     <a href="https://github.com/NightMean/Better-Battlelog-MV3/releases"><img src="https://img.shields.io/github/downloads/NightMean/Better-Battlelog-MV3/total?style=flat" alt="Downloads"></a>
