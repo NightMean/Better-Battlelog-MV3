@@ -132,11 +132,6 @@ var BBLog = {
     },
 
     /**
-     * The cache time for the api call
-     */
-    cacheTimeInitCall: 10800,
-
-    /**
      * Initialize BBLog, HOOOO Boy, yes
      */
     init: function () {
@@ -233,6 +228,8 @@ var BBLog = {
         timeCache = Math.floor(timeCache / 10000) * 10000;
         BBLog.cache("time.cache.value", timeCache);
 
+        BBLogTranslations.en["custom.plugins.warning"] = "Add only plugins from people that you trust. A plugin can read and change everything on Battlelog with your account, and its owner can change it at any time.";
+
         // include plugins
         (function () {
             if (!BBLog.storage("general.plugins")) return;
@@ -323,21 +320,15 @@ var BBLog = {
         // include plugin gallery
         (function () {
             if (!BBLog.storage("general.plugingallery")) return;
-            var data = BBLog.storage("plugins.gallery." + BBLog.cache("mode"));
-            var initData = BBLog.storage("init.data");
-            for (var id in data) {
-                var active = data[id];
-                if (!active || !initData || !initData["plugins"]) continue;
-                for (var i in initData["plugins"]) {
-                    if (initData["plugins"][i].id == id) {
-                        $.ajax({
-                            url: initData["plugins"][i].jsurl,
-                            dataType: "script",
-                            cache: true
-                        });
-                    }
-                }
-            }
+            var data = BBLog.storage("plugins.gallery." + BBLog.cache("mode")) || {};
+            BBLogGallery.plugins.forEach(function (plugin) {
+                if (!data[plugin.id]) return;
+                $.ajax({
+                    url: BBLog.folder + "/gallery/plugins/" + plugin.id + ".js",
+                    dataType: "script",
+                    cache: true
+                });
+            });
         })();
 
         // add css code from theme editor
@@ -353,17 +344,11 @@ var BBLog = {
         // include themes
         (function () {
             if (!BBLog.storage("general.themes")) return;
-            var data = BBLog.storage("theme.gallery." + BBLog.cache("mode"));
-            var initData = BBLog.storage("init.data");
-            for (var id in data) {
-                var active = data[id];
-                if (!active || !initData || !initData["themes-new"]) continue;
-                for (var i in initData["themes-new"]) {
-                    if (initData["themes-new"][i].id == id) {
-                        $("head").append('<link rel="stylesheet" type="text/css" href="' + initData["themes-new"][i].cssurl + '" class="bblog-css"/>');
-                    }
-                }
-            }
+            var data = BBLog.storage("theme.gallery." + BBLog.cache("mode")) || {};
+            BBLogGallery.themes.forEach(function (theme) {
+                if (!data[theme.id]) return;
+                $("head").append('<link rel="stylesheet" type="text/css" href="' + BBLog.folder + '/gallery/themes/' + theme.id + '.css" class="bblog-css"/>');
+            });
             var data = BBLog.storage("general.themes.own") || [];
             for (var i in data) {
                 var d = data[i];
@@ -397,21 +382,12 @@ var BBLog = {
             $("#bblog-menu-icon").removeClass("active");
             $("#bblog-contextmenu").hide();
         })
-        // bblog api data callback
-		
-        function callbackBBLogApi(data, isCached) {
-            if (!data) return;
-            if (isCached !== true) {
-                BBLog.storage("last.api.call." + BBLog.version, new Date().getTime() / 1000);
+        // older versions kept a downloaded copy of the gallery in the settings
+        if (BBLog.storage("init.data")) {
+            for (var key in BBLog._storage) {
+                if (key == "init.data" || key.indexOf("last.api.call.") === 0) delete BBLog._storage[key];
             }
-            BBLog.storage("init.data", data);
-        }
-
-        // check if api call is cached, if yes load from storage
-        if (BBLog.storage("last.api.call." + BBLog.version) && BBLog.storage("last.api.call." + BBLog.version) > ((new Date().getTime() / 1000) - BBLog.cacheTimeInitCall)) {
-            callbackBBLogApi(BBLog.storage("init.data"), true);
-        } else {
-            BBLog.initRequest(callbackBBLogApi);
+            BBLog.storage("init.data", null);
         }
 
         BBLog.checkForUpdate();
@@ -477,26 +453,6 @@ var BBLog = {
             announce();
         }).catch(function (error) {
             console.warn("BBLog: could not check for a new version", error);
-        });
-    },
-
-    /**
-     * BBLog init request
-     *
-     * @param callback
-     */
-    initRequest: function (callback) {
-        BBLog.handle("api.json", {
-            action: "bblog.init", params: {
-                version: BBLog.version,
-                soldier: BBLog.cache("soldier.id"),
-                language: BBLog.cache("language"),
-                themes: BBLog.storage("general.themes") ? BBLog.storage("theme.gallery." + BBLog.cache("mode")) : null,
-                browser: BBLog.cache("browser"),
-                section: BBLog.cache("mode"),
-                plugins: BBLog.storage("general.plugingallery") ? BBLog.storage("plugins.gallery." + BBLog.cache("mode")) : null
-            },
-            handler: callback
         });
     },
 
@@ -849,8 +805,8 @@ var BBLog = {
                 (function () {
                     var storageKey = "theme.gallery." + BBLog.cache("mode");
                     var storage = BBLog.storage(storageKey) || {};
-                    data.container.html("<div class='bblog-plugingallery'>Loading...</div>");
-                    BBLog.initRequest(function (d) {
+                    data.container.html("<div class='bblog-plugingallery'></div>");
+                    (function () {
                         var container = data.container.find(".bblog-plugingallery");
                         container.html('');
 
@@ -868,20 +824,12 @@ var BBLog = {
                                     info += '</div>';
                                 }
                                 info += '</div>';
-                                container.append('<div data-id="' + themeData.id + '" class="plugin"><div class="title"><span class="bblog-switch"></span> <a href="' + themeData.url + '" target="_blank">' + themeData.name + '</a> | ' + BBLog.t("theme.creator") + " " + themeData.info.creator + '</div><div class="desc">' + themeData.desc.replace(/[<|>]/ig, "") + '</div><div class="info">' + info + '</div><div class="img"><img src="' + themeData.imgurl + '" alt="" width="100%"/></div></div>');
+                                container.append('<div data-id="' + themeData.id + '" class="plugin"><div class="title"><span class="bblog-switch"></span> ' + themeData.name + ' | ' + BBLog.t("theme.creator") + " " + themeData.info.creator + '</div><div class="desc">' + themeData.desc.replace(/[<|>]/ig, "") + '</div><div class="info">' + info + '</div><div class="img"><img src="' + BBLog.folder + '/gallery/themes/' + themeData.id + '.jpg" alt="" width="100%"/></div></div>');
                             }
                         };
-                        var themesArr = [];
-                        for (i in d["themes-new"]) themesArr.push(d["themes-new"][i]);
-                        if (themesArr) {
-                            themesArr.sort(function (a, b) {
-                                return b.info.count - a.info.count;
-                            });
-                        }
-                        if (themesArr) {
-                            for (var i in themesArr) if (typeof storage[themesArr[i].id] != "undefined" && storage[themesArr[i].id]) addTheme(themesArr[i]);
-                            for (var i in themesArr) if (typeof storage[themesArr[i].id] == "undefined" || !storage[themesArr[i].id]) addTheme(themesArr[i]);
-                        }
+                        // active themes first
+                        BBLogGallery.themes.filter(function (theme) { return storage[theme.id]; }).forEach(addTheme);
+                        BBLogGallery.themes.filter(function (theme) { return !storage[theme.id]; }).forEach(addTheme);
                         container.find(".bblog-switch").attr("data-tooltip", BBLog.t("plugingallery.activate")).on("click", function (ev) {
                             $(this).toggleClass("active");
                             storage = {};
@@ -899,7 +847,7 @@ var BBLog = {
                             $(this).toggleClass("active");
                         });
                         base.agoIntervalHandler();
-                    });
+                    })();
                 })();
 
                 // custom
@@ -967,6 +915,7 @@ var BBLog = {
                 } else {
                     iData.example = BBLog.t("example") + ': ' + BBLog.serviceUrl + '/plugins/example.js';
                     iData.tooltip = BBLog.t("custom.plugins.add");
+                    data.container.append($('<div class="bblog-warn">').text(BBLog.t("custom.plugins.warning")));
                 }
 
                 var table = $("<table>");
@@ -1118,8 +1067,8 @@ var BBLog = {
             case "advanced.option.plugingallery":
                 var storageKey = "plugins.gallery." + BBLog.cache("mode");
                 var storage = BBLog.storage(storageKey) || {};
-                data.container.html("<div class='bblog-plugingallery'>Loading...</div>");
-                BBLog.initRequest(function (d) {
+                data.container.html("<div class='bblog-plugingallery'></div>");
+                (function () {
                     var container = data.container.find(".bblog-plugingallery");
                     container.html('');
                     var addPlugin = function (pluginData) {
@@ -1136,19 +1085,12 @@ var BBLog = {
                                 info += '</div>';
                             }
                             info += '</div>';
-                            container.append('<div data-id="' + pluginData.id + '" class="plugin"><div class="title"><span class="bblog-switch"></span> <a href="' + pluginData.url + '" target="_blank">' + pluginData.name + '</a> | ' + BBLog.t("plugin.creator") + " " + pluginData.info.creator + '</div><div class="desc">' + pluginData.desc.replace(/[<|>]/ig, "") + '</div><div class="info">' + info + '</div><div class="img"><img src="' + pluginData.imgurl + '" alt="" width="100%"/></div></div>');
+                            container.append('<div data-id="' + pluginData.id + '" class="plugin"><div class="title"><span class="bblog-switch"></span> ' + pluginData.name + ' | ' + BBLog.t("plugin.creator") + " " + pluginData.info.creator + '</div><div class="desc">' + pluginData.desc.replace(/[<|>]/ig, "") + '</div><div class="info">' + info + '</div><div class="img"><img src="' + BBLog.folder + '/gallery/plugins/' + pluginData.id + '.jpg" alt="" width="100%"/></div></div>');
                         }
                     };
-                    container.append('<div class="warn">' + BBLog.t("plugingallery.attention") + '</div>');
-                    var pluginsArr = [];
-                    for (i in d.plugins) pluginsArr.push(d.plugins[i]);
-                    if (pluginsArr) {
-                        pluginsArr.sort(function (a, b) {
-                            return b.info.count - a.info.count;
-                        });
-                        for (var i in pluginsArr) if (typeof storage[pluginsArr[i].id] != "undefined" && storage[pluginsArr[i].id]) addPlugin(pluginsArr[i]);
-                        for (var i in pluginsArr) if (typeof storage[pluginsArr[i].id] == "undefined" || !storage[pluginsArr[i].id]) addPlugin(pluginsArr[i]);
-                    }
+                    // active plugins first
+                    BBLogGallery.plugins.filter(function (plugin) { return storage[plugin.id]; }).forEach(addPlugin);
+                    BBLogGallery.plugins.filter(function (plugin) { return !storage[plugin.id]; }).forEach(addPlugin);
                     container.find(".bblog-switch").attr("data-tooltip", BBLog.t("plugingallery.activate")).on("click", function (ev) {
                         $(this).toggleClass("active");
                         storage[$(this).closest(".plugin").attr("data-id")] = $(this).hasClass("active");
@@ -1164,7 +1106,7 @@ var BBLog = {
                         $(this).toggleClass("active");
                     });
                     base.agoIntervalHandler();
-                });
+                })();
                 break;
             case "advanced.option.comments":
                 data.key = "general.local.comments.data";
@@ -1280,13 +1222,6 @@ var BBLog = {
                     if (obj) for (var i in obj) obj[i]();
                 }, 250));
 
-                break;
-            // load data from the getbblog api
-            case "api.json":
-				 // modificar BBLog.serviceUrl + "/" + BBLog.cache("language") + "/api/" + data.action + "?jsoncallback=?"; // pegar all info do bbloginit, css, jss etc.. e jogar para github				 
-                  var url = "https://irussao.github.io/bbl/api/" + data.action + "?jsoncallback=?";
-                  $.getJSON(url, data.params, data.handler);
-				  // console.log(url);
                 break;
             case "source.callback":
                 if (BBLog.count(data)) {
@@ -4278,7 +4213,7 @@ var BBLog = {
 					// end weapon data        			
 					 
                        e.find(".box").first().prepend($('<input id="bblog-weapon-stats-btn" type="button" class="btn btn-tiny"/>').attr("value", BBLog.t("bf3.weapons.info")).on("click", function () {
-                          if (weapon && BBLog.storage("init.data") && BBLog.storage("init.data")["symthic.frame"]) {
+                          if (weapon) {
 							var weaponori = weaponname.replace(" ", "");
 							var plykills = wdata.kills; 
 							var plyhs = wdata.headshots;
@@ -5922,12 +5857,6 @@ function showcheatscoress(ele, what) {
             BBLog.storage("fresh", 1);
         },
 
-        /**
-         * Clear the api cache
-         */
-        clearAPICache: function () {
-            BBLog.storage("last.api.call." + BBLog.version, 0);
-        },
     },
 	
 	/**

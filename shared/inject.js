@@ -39,6 +39,7 @@ function inject(document, version, folder, storage) {
     document.body.appendChild(settings);
 
     addScript("bblog-translations-compressed.js");
+    addScript("gallery/gallery.js");
     if (has("base-bf3-html")) addScript("bblog-weapons-compressed.js");
     if (has("base-bf4-html")) {
         addScript("bblog-bf4weapons.js");

@@ -785,7 +785,7 @@ span.bblog-badge{
     padding-left: 20px;
 }
 
-.bblog-plugingallery .warn{
+.bblog-warn{
     border: 1px solid red;
     padding:10px;
     margin-bottom: 5px;

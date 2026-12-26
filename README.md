@@ -37,7 +37,13 @@ The two versions store their settings separately, so move them once:
 - Settings are in `chrome.storage.local`. There is no background script.
 - The Google Charts loader is included. It still downloads the chart library from Google.
 
-BBLog still gets its theme and plugin gallery, the code editor and the extended weapon information from `irussao.github.io`. The gallery request includes your soldier ID. Plugins and themes that you add load from their own addresses. Add only sources that you trust, because plugins run in your Battlelog session.
+The gallery, its plugins and themes, and the code editor are part of the extension. They cannot change without a new version of the extension, and the gallery no longer sends your soldier ID. These gallery plugins are not included, because they need code or data from other sites: Add Twitter Feed, Custom Teamspeak and Has PBBans.
+
+BBLog still loads these items from other sites:
+
+- The extended weapon information from `irussao.github.io`. It opens in a frame that cannot read or change the Battlelog page.
+- Pictures and fonts that some themes use.
+- Plugins and themes that you add by link. Add only plugins from people that you trust. A plugin runs with your Battlelog login, and its owner can change it at any time.
 
 ## Support this project
 
@@ -56,4 +62,4 @@ BBLog still gets its theme and plugin gallery, the code editor and the extended 
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE). The code editor has its own [license](shared/ace/LICENSE). Plugins and themes that name a license in their file keep that license. Some of these licenses do not permit commercial use or changes.
