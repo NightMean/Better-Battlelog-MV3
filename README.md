@@ -2,6 +2,9 @@
   <img src="shared/img/icon128.png" alt="Better Battlelog icon" width="110">
   <h1>Better Battlelog MV3</h1>
   <p>The Better Battlelog (BBLog) 5.3.2 browser extension for current Chrome versions. It adds true player counts, server filters, weapon data, themes and plugins to Battlelog for Battlefield 3, Battlefield 4 and Battlefield Hardline.</p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/NightMean/Better-Battlelog-MV3" alt="License"></a>
+  </p>
 </div>
 
 ## Requirements
@@ -35,6 +38,14 @@ The two versions store their settings separately, so move them once:
 - The Google Charts loader is included. It still downloads the chart library from Google.
 
 BBLog still gets its theme and plugin gallery, the code editor and the extended weapon information from `irussao.github.io`. The gallery request includes your soldier ID. Plugins and themes that you add load from their own addresses. Add only sources that you trust, because plugins run in your Battlelog session.
+
+## Support this project
+
+<p align="center">
+  <a href="https://github.com/sponsors/NightMean"><img src="https://raw.githubusercontent.com/NightMean/NightMean/main/assets/sponsors/sponsor-github.png" width="184" height="37" alt="Sponsor NightMean on GitHub"></a>
+  <a href="https://www.buymeacoffee.com/nightmean"><img src="https://raw.githubusercontent.com/NightMean/NightMean/main/assets/sponsors/sponsor-buy-me-a-coffee.png" width="132" height="37" alt="Buy me a coffee"></a>
+  <a href="https://ko-fi.com/nightmean"><img src="https://raw.githubusercontent.com/NightMean/NightMean/main/assets/sponsors/sponsor-ko-fi.png" width="184" height="37" alt="Support me on Ko-fi"></a>
+</p>
 
 ## Credits
 
