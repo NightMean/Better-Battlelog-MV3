@@ -29,6 +29,7 @@ The two versions store their settings separately, so move them once:
 ## Differences from the Manifest V2 version
 
 - The features are the same. The BF3 weapon charts are now drawn locally, because Google closed the service that supplied them.
+- All players can turn on the damage and spread estimates in the Battlefield 4 settings. The Manifest V2 version showed these options only to 14 listed players.
 - The extension looks for a new version in this repository once a day. It reads only the version number in `manifest.json`.
 - Settings are in `chrome.storage.local`. There is no background script.
 - The Google Charts loader is included. It still downloads the chart library from Google.

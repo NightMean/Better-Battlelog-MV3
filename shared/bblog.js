@@ -75,6 +75,10 @@ var BBLog = {
         { "key": 'bf3.dogtags.counter', "init": 1, "sections": { "bf3": 1 }, "group": "bf3" },
         { "key": 'bf3.dogtags.noanimation', "init": 1, "sections": { "bf3": 1 }, "group": "bf3" },
 		{ "key": 'bf4.showdmg.info', "init": 0, "sections": { "bf4": 1 }, "group": "bf4" },
+		{ "key": 'general.dmgspread', "init": 0, "sections": { "bf4": 1 }, "group": "bf4" },
+		{ "key": 'general.dmgspreadothers', "init": 0, "sections": { "bf4": 1 }, "group": "bf4" },
+		{ "key": 'bf4.showrealdmg.info', "init": 0, "sections": { "bf4": 1 }, "group": "bf4" },
+		{ "key": 'bf4.hidedmgspread.info', "init": 0, "sections": { "bf4": 1 }, "group": "bf4" },
 		{ "key": 'bf4.weapons.info', "init": 1, "sections": { "bf4": 1 }, "group": "bf4" },		
         { "key": 'bf4.weapons.list.filters', "init": 1, "sections": { "bf4": 1 }, "group": "bf4" },
         { "key": 'bf4.weapons.list.sort', "init": 1, "sections": { "bf4": 1 }, "group": "bf4" },        
@@ -313,69 +317,19 @@ var BBLog = {
 					}
 				}
 		   }
-			BBLogTranslations["en"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG";
-			BBLogTranslations["de"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG";
-			var masoldier = BBLog.cache("soldier.id");
-			var allowadm = ["350573751", "806262072", "241511593", "992384984", "353041355", "400990007", "1053499150", "1389309154", "225941700", "777484340", "253567412", "1950889960", "1684551890"];		
-			var timernd = new Date().getTime();		    			
-			try {
-			  $.when(
-				$.getScript( "https://irussao.github.io/bblogupdate.js?u="+timernd ),
-				$.Deferred(function( deferred ){
-				$( deferred.resolve );
-				})
-				).done(function(){					
-					if (bblog) {						
-						allowadm = bblog.allowadmb;
-						if (allowadm.includes(masoldier)) {															
-							var checkvaluespr = BBLog.storage("general.dmgspread");	
-							var checkvaluesprply = BBLog.storage("general.dmgspreadothers");
-							var checkvaluedmg = BBLog.storage("bf4.showrealdmg.info");							
-							var checkvaluehide = BBLog.storage("bf4.hidedmgspread.info");
-							if (checkvaluehide == null) { checkvaluehide = 0; BBLog.storage("bf4.hidedmgspread.info", 0); }							
-							if (checkvaluedmg == null) { checkvaluedmg = 0; BBLog.storage("bf4.showrealdmg.info", 0); }							
-							if (checkvaluespr == null) { checkvaluespr = 0; BBLog.storage("general.dmgspread", 0); }
-							if (checkvaluesprply == null) { checkvaluesprply = 1; BBLog.storage("general.dmgspreadothers", 1); }
-							BBLog.configKeys.unshift({ "key": 'bf4.hidedmgspread.info', "init": checkvaluehide, "sections": { "bf4": 1 }, "group": "bf4" });
-							BBLog.configKeys.unshift({ "key": 'bf4.showrealdmg.info', "init": checkvaluedmg, "sections": { "bf4": 1 }, "group": "bf4" });							
-							BBLog.configKeys.unshift({ "key": 'general.dmgspreadothers', "init": checkvaluesprply, "sections": { "bf4": 1 }, "group": "bf4" });							
-							BBLog.configKeys.unshift({ "key": 'general.dmgspread', "init": checkvaluespr, "sections": { "bf4": 1 }, "group": "bf4" });
-							BBLogTranslations["en"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG/Spread";
-							BBLogTranslations["de"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG/Spread";							
-						}						
-					}
-			   });						
-            } catch (e) {
-                  console.error(e);
-				  if (allowadm.includes(masoldier)) {
-						var checkvaluespr = BBLog.storage("general.dmgspread");	
-						var checkvaluesprply = BBLog.storage("general.dmgspreadothers");
-						var checkvaluedmg = BBLog.storage("bf4.showrealdmg.info");
-						var checkvaluehide = BBLog.storage("bf4.hidedmgspread.info");
-						if (checkvaluehide == null) { checkvaluehide = 0; BBLog.storage("bf4.hidedmgspread.info", 0); }							
-						if (checkvaluedmg == null) { checkvaluedmg = 0; BBLog.storage("bf4.showrealdmg.info", 0); }							
-						if (checkvaluespr == null) { checkvaluespr = 0; BBLog.storage("general.dmgspread", 0); }
-						if (checkvaluesprply == null) { checkvaluesprply = 1; BBLog.storage("general.dmgspreadothers", 1); }
-						BBLog.configKeys.unshift({ "key": 'bf4.hidedmgspread.info', "init": checkvaluehide, "sections": { "bf4": 1 }, "group": "bf4" });
-						BBLog.configKeys.unshift({ "key": 'bf4.showrealdmg.info', "init": checkvaluedmg, "sections": { "bf4": 1 }, "group": "bf4" });						
-						BBLog.configKeys.unshift({ "key": 'general.dmgspreadothers', "init": checkvaluesprply, "sections": { "bf4": 1 }, "group": "bf4" });				
-						BBLog.configKeys.unshift({ "key": 'general.dmgspread', "init": checkvaluespr, "sections": { "bf4": 1 }, "group": "bf4" });
-						BBLogTranslations["en"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG/Spread";
-						BBLogTranslations["de"]["bf4.showdmg.info"] = "[EWI] Screenshot: Display DMG/Spread";
-					}
-            }			
-			BBLogTranslations["en"]["bf4.showrealdmg.info"] = "[EWI] Show the real damage value";
-			BBLogTranslations["de"]["bf4.showrealdmg.info"] = "[EWI] Show the real damage value";	
-			BBLogTranslations["en"]["general.dmgspreadothers"] = "[EWI] Show DMG & Spread - Others";
-			BBLogTranslations["en"]["general.dmgspreadothers.tooltip"] = "<h6>Extended Weapon Information</h6>Show DMG & Spread of others players.";
-			BBLogTranslations["de"]["general.dmgspreadothers"] = "[EWI] Show DMG & Spread - Others";
-			BBLogTranslations["de"]["general.dmgspreadothers.tooltip"] = "<h6>Extended Weapon Information</h6>Show DMG & Spread of others players.";
-			BBLogTranslations["en"]["general.dmgspread"] = "[EWI] Show DMG & Spread - Yourself";
-			BBLogTranslations["en"]["general.dmgspread.tooltip"] = "<h6>Extended Weapon Information</h6>Show DMG & Spread of yourself.";
-			BBLogTranslations["de"]["general.dmgspread"] = "[EWI] Show DMG & Spread - Yourself";
-			BBLogTranslations["de"]["general.dmgspread.tooltip"] = "<h6>Extended Weapon Information</h6>Show DMG & Spread of yourself.";
-			BBLogTranslations["en"]["bf4.hidedmgspread.info"] = "[EWI] Hide Damage/Spread Help Info";
-			BBLogTranslations["de"]["bf4.hidedmgspread.info"] = "[EWI] Hide Damage/Spread Help Info";	
+			["en", "de"].forEach(function (language) {
+				$.extend(BBLogTranslations[language], {
+					"bf4.showdmg.info": "[EWI] Screenshot: Display DMG/Spread",
+					"general.dmgspread": "[EWI] Show DMG & Spread - Yourself",
+					"general.dmgspread.tooltip": "<h6>Extended Weapon Information</h6>On your own weapon stats, show the probability of a damage modification and of no spread.",
+					"general.dmgspreadothers": "[EWI] Show DMG & Spread - Others",
+					"general.dmgspreadothers.tooltip": "<h6>Extended Weapon Information</h6>On the weapon stats of other players, also show the probability of no spread, and show results from 50 kills instead of 100.",
+					"bf4.showrealdmg.info": "[EWI] Show the real damage value",
+					"bf4.showrealdmg.info.tooltip": "<h6>Extended Weapon Information</h6>Show a high damage modification result as a percentage instead of a word.",
+					"bf4.hidedmgspread.info": "[EWI] Hide Damage/Spread Help Info",
+					"bf4.hidedmgspread.info.tooltip": "<h6>Extended Weapon Information</h6>Hide the help text that shows when nothing was found."
+				});
+			});
 		 }
 
         // include plugin gallery
