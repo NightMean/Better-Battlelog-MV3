@@ -3602,11 +3602,11 @@ var BBLog = {
                     if (typeof wdata.drop != "undefined") drop = wdata.drop;
                     var dropTime = (wdata.maxdist / wdata.speed).toFixed(1);
                     var maxDrop = (dropTime * drop).toFixed(1) * -1;
-                    var url = 'http://chart.googleapis.com/chart?chxt=x,x,y,y&cht=lxy&chf=bg,s,FFFFFF00&chf=bg,s,FFFFFF00&'
-                        + 'chd=t:0,0,' + wdata.maxdist + ',' + wdata.maxdist + '|0,0,' + maxDrop + ',' + maxDrop + '&'
-                        + 'chls=3.0&chs=250x130&chxl=1:|||3:||&chma=60,0,0,0&'
-                        + 'chxr=0,0,' + wdata.maxdist + ',' + (wdata.maxdist / 5) + '|2,' + maxDrop + ',0&chg=10,10,2,2,0&chds=0,' + wdata.maxdist + ',' + maxDrop + ',0'
-                        + '&chxs=0N*f*m,aaaaaa|2N*f*m,aaaaaa';
+                    var url = BBLog.lineChart({
+                        width: 250, height: 130,
+                        points: [[0, 0], [wdata.maxdist, maxDrop]],
+                        xMax: wdata.maxdist, xStep: wdata.maxdist / 5, yMin: maxDrop, yMax: 0
+                    });
                     var chart = '<div class="bblog-dropchart"><span class="drop">' + BBLog.t("dropchart.drop") + '</span><span class="dist">' + BBLog.t("dropchart.distance") + '</span>';
                     chart += '<img src="' + url + '" alt="Dropchart" width="250" height="130"/>';
                     chart += '</div>';
@@ -3675,11 +3675,12 @@ var BBLog = {
                     maxDmg += 6;
                     var scale = wdata.dmgFallEnd + 10;
                     var appendCont = thirdBox.find(".venice-statsitem-bar-container");
-                    var url = 'http://chart.googleapis.com/chart?chxt=x,x,y,y&cht=lxy&chf=bg,s,FFFFFF00&chf=bg,s,FFFFFF00&'
-                        + 'chd=t:0,' + wdata.dmgFallStart + ',' + wdata.dmgFallEnd + ',' + scale + '|' + wdata.dmgMax + ',' + wdata.dmgMax + ',' + wdata.dmgMin + ',' + wdata.dmgMin + '&'
-                        + 'chls=3.0&chs=300x150&chxl=1:|all data from symthic.com|Distance|3:||Damage&chma=0,0,0,0&'
-                        + 'chxr=0,0,' + scale + ',10|2,' + minDmg + ',' + maxDmg + '&chg=' + (100 / scale).toFixed(2) * 10 + ',10,2,2,0&chds=0,' + scale + ',' + minDmg + ',' + maxDmg
-                        + '&chxs=0N*f*m,aaaaaa|2N*f*,aaaaaa';
+                    var url = BBLog.lineChart({
+                        width: 300, height: 150,
+                        points: [[0, wdata.dmgMax], [wdata.dmgFallStart, wdata.dmgMax], [wdata.dmgFallEnd, wdata.dmgMin], [scale, wdata.dmgMin]],
+                        xMax: scale, xStep: 10, yMin: minDmg, yMax: maxDmg,
+                        xTitle: "Distance", yTitle: "Damage", note: "all data from symthic.com"
+                    });
                     appendCont.html('<img src="' + url + '" alt="" style="padding-top:20px;"/>');
                     // add row
                     appendTo.append($('<div class="row">').append(firstBox).append(secondBox).append(thirdBox).append('<div class="base-clear">'));
@@ -5889,6 +5890,44 @@ function showcheatscoress(ele, what) {
             }
         }
         return newArr;
+    },
+
+    /**
+     * Draw a line chart and return it as an image URL.
+     * The URL contains no quotes, because one caller puts it in a tooltip attribute.
+     *
+     * @param o object width, height, points [[x, y], ...], xMax, xStep, yMin, yMax, optional xTitle, yTitle, note
+     * @return string
+     */
+    lineChart: function (o) {
+        var left = 34, right = 10, top = o.yTitle ? 16 : 6, bottom = o.xTitle || o.note ? 30 : 16;
+        var w = o.width - left - right, h = o.height - top - bottom;
+        var x = function (v) { return (left + v / o.xMax * w).toFixed(1); };
+        var y = function (v) { return (top + (o.yMax - v) / (o.yMax - o.yMin) * h).toFixed(1); };
+        var line = function (x1, y1, x2, y2, dash) {
+            return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="#aaa"' + (dash ? ' stroke-dasharray="2 2" stroke-opacity=".5"' : '') + '/>';
+        };
+        var text = function (tx, ty, anchor, value) {
+            return '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + value + '</text>';
+        };
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + o.width + '" height="' + o.height + '" font-family="Arial" font-size="10" fill="#aaa">';
+        // Skip labels that would overlap.
+        var every = Math.ceil(28 / (o.xStep / o.xMax * w));
+        for (var i = 0; i * o.xStep <= o.xMax * 1.001; i++) {
+            var tick = x(i * o.xStep);
+            svg += line(tick, top, tick, top + h, true);
+            if (i % every == 0) svg += text(tick, top + h + 12, "middle", +(i * o.xStep).toFixed(1));
+        }
+        for (var j = 0; j <= 4; j++) {
+            var value = o.yMin + (o.yMax - o.yMin) * j / 4;
+            svg += line(left, y(value), left + w, y(value), true) + text(left - 4, +y(value) + 3, "end", +value.toFixed(1));
+        }
+        svg += line(left, top, left, top + h) + line(left, top + h, left + w, top + h);
+        svg += '<polyline fill="none" stroke="#f80" stroke-width="3" points="' + o.points.map(function (p) { return x(p[0]) + ',' + y(p[1]); }).join(' ') + '"/>';
+        if (o.yTitle) svg += text(2, 10, "start", o.yTitle);
+        if (o.note) svg += text(left, o.height - 4, "start", o.note);
+        if (o.xTitle) svg += text(left + w, o.height - 4, "end", o.xTitle);
+        return "data:image/svg+xml," + encodeURIComponent(svg + '</svg>');
     },
 
     /**
