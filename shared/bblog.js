@@ -228,6 +228,7 @@ var BBLog = {
         timeCache = Math.floor(timeCache / 10000) * 10000;
         BBLog.cache("time.cache.value", timeCache);
 
+        BBLogTranslations.en["ass.rounds.info"] = "Load the assignments after each round. Real Teammate, One Man Army and Allrounder count a round only if it is the only one that you finished since you last loaded them.";
         BBLogTranslations.en["custom.plugins.warning"] = "Add only plugins from people that you trust. A plugin can read and change everything on Battlelog with your account, and its owner can change it at any time.";
 
         // include plugins
@@ -1918,7 +1919,7 @@ var BBLog = {
                 var e = $("#assignments-progress");
                 if (!e.length || BBLog.elementCheck(e, action)) return this.callback();
                 e.append('<li id="bblog-ass-link"><a href="#bblog-ass">Better Battlelog</a></li>');
-                $(".assignments-container").append('<div class="assignments-group" id="bblog-ass"><h1>Better Battlelog</h1><div class="bblog-ass-info">' + BBLog.t("ass.info") + '</div><div class="assignments_list col-2"><input type="button" value="' + BBLog.t("ass.loadbtn") + '" class="bblog-button"/></div><div class="col-2 assignments_details"></div></div><div class="clear"></div>');
+                $(".assignments-container").append('<div class="assignments-group" id="bblog-ass"><h1>Better Battlelog</h1><div class="bblog-ass-info">' + BBLog.t("ass.info") + '<br/><br/>' + BBLog.t("ass.rounds.info") + '</div><div class="assignments_list col-2"><input type="button" value="' + BBLog.t("ass.loadbtn") + '" class="bblog-button"/></div><div class="col-2 assignments_details"></div></div><div class="clear"></div>');
                 $("#bblog-ass input").attr("data-tooltip", BBLog.t("ass.loadbtn.tooltip")).on("click", function () {
                     $("#bblog-ass, #bblog-ass-link").remove();
                     BBLog.handle("_bf3.assignments.bblog", data, callback);
@@ -2108,7 +2109,7 @@ var BBLog = {
                 // overviewPopulateStats
                 var url = "/bf3/" + BBLog.cache("battlelog.language") + "overviewPopulateStats/" + userId + "/none/" + deviceId + "/";
                 BBLog.handle("json.from.battlelog", {
-                    "url": url, callback: function (data) {
+                    "url": url, "cache": false, callback: function (data) {
                         assignments[4].requirements[0].have = data.data.overviewStats.revives;
                         assignments[4].ready = true;
                         var maxStars = 0;
@@ -2118,15 +2119,33 @@ var BBLog = {
                         assignments[5].requirements[0].have = maxStars;
                         assignments[5].ready = true;
                         $("#bblog-ass").trigger("update");
+                        // These four need the result of single rounds. Battlelog has no BF3 battle reports anymore, so compare the totals with the last visit.
+                        var overview = data.data;
+                        BBLog.handle("json.from.battlelog", {
+                            "url": "/bf3/" + BBLog.cache("battlelog.language") + "awardsPopulateStats/" + userId + "/" + deviceId + "/",
+                            "cache": false,
+                            callback: function (data) {
+                                var key = "bf3.assignments.rounds." + userId + "." + deviceId;
+                                var progress = BBLog.storage(key);
+                                if (overview.isOwnPersona) {
+                                    progress = BBLog.bf3RoundProgress(progress, BBLog.bf3Totals(overview.overviewStats, (data.data.awards || {}).AwardGroup_Ribbons));
+                                    BBLog.storage(key, progress);
+                                }
+                                [6, 7, 12, 15].forEach(function (id) {
+                                    var best = (progress && progress.best[id]) || [];
+                                    for (var i in assignments[id].requirements) {
+                                        assignments[id].requirements[i].have = best[i] || 0;
+                                    }
+                                    assignments[id].ready = true;
+                                });
+                                $("#bblog-ass").trigger("update");
+                            }
+                        });
                     }
-                });
-                // These four counted battle reports on the getbblog.com server, which is gone.
-                [6, 7, 12, 15].forEach(function (id) {
-                    assignments[id].ready = true;
                 });
 
                 $("#assignments-progress").append('<li><a href="#bblog-ass" id="bblog-ass-link">Better Battlelog (<span id="bblog-sum-solved"></span>/<span id="bblog-sum-all"></span>)</a></li>');
-                $(".assignments-container").append('<div class="assignments-group" id="bblog-ass"><h1>Better Battlelog</h1><div class="bblog-ass-info">' + BBLog.t("ass.info") + '</div><div class="assignments_list col-2"></div><div class="col-2 assignments_details"></div></div><div class="clear"></div>');
+                $(".assignments-container").append('<div class="assignments-group" id="bblog-ass"><h1>Better Battlelog</h1><div class="bblog-ass-info">' + BBLog.t("ass.info") + '<br/><br/>' + BBLog.t("ass.rounds.info") + '</div><div class="assignments_list col-2"></div><div class="col-2 assignments_details"></div></div><div class="clear"></div>');
 
                 var allAssCount = BBLog.count(assignments);
                 $("#bblog-sum-all").text(allAssCount);
@@ -5209,6 +5228,94 @@ function showcheatscoress(ele, what) {
             return null;
         }
         return (typeof BBLog._storage[key] != "undefined") ? BBLog._storage[key] : null;
+    },
+
+    /**
+     * Get the BF3 soldier totals that change after each round
+     *
+     * @param stats overviewStats from Battlelog
+     * @param ribbons AwardGroup_Ribbons from Battlelog
+     * @return object
+     */
+    bf3Totals: function (stats, ribbons) {
+        var totals = {
+            wins: +stats.numWins,
+            losses: +stats.numLosses,
+            kills: +stats.kills,
+            deaths: +stats.deaths,
+            assists: +stats.killAssists,
+            vehicles: +stats.vehiclesDestroyed,
+            score: +stats.totalScore,
+            objective: +stats.sc_objective,
+            skill: +stats.elo,
+            resupply: 0,
+            medical: 0,
+            kits: {}
+        };
+        for (var i in ribbons) {
+            if (!ribbons[i].award) continue;
+            if (ribbons[i].award.code == "r42") totals.resupply = +ribbons[i].timesTaken;
+            if (ribbons[i].award.code == "r44") totals.medical = +ribbons[i].timesTaken;
+        }
+        // assault, engineer, recon, support
+        [1, 2, 8, 32].forEach(function (kit) {
+            totals.kits[kit] = +((stats.kitTimes || {})[kit] || 0);
+        });
+        return totals;
+    },
+
+    /**
+     * Update the BF3 assignments that need the result of single rounds
+     * Only a difference of exactly one finished round can be used, because totals of several rounds cannot be divided
+     * Do not use numRounds for this, it also counts rounds that the player did not finish
+     *
+     * @param progress The saved progress, or null at the first visit
+     * @param now The current totals
+     * @return object
+     */
+    bf3RoundProgress: function (progress, now) {
+        if (!progress) return { last: now, best: { 15: [0] } };
+        var last = progress.last;
+        var best = progress.best;
+        var diff = function (key) {
+            return now[key] - last[key];
+        };
+        // a finished win streak stays finished
+        if (best[15][0] < 20) {
+            // with wins and losses together the order is unknown, so do not count the wins
+            if (diff("losses") > 0) best[15] = [0];
+            else if (diff("wins") > 0) best[15] = [Math.min(20, best[15][0] + diff("wins"))];
+        }
+        if (diff("wins") + diff("losses") == 1) {
+            var kits = 0;
+            for (var kit in now.kits) {
+                if (now.kits[kit] > last.kits[kit]) kits++;
+            }
+            var round = {
+                6: [Math.min(5, diff("resupply")), Math.min(5, diff("medical"))],
+                7: [kits],
+                12: [
+                    now.skill > 40,
+                    diff("kills") >= 40,
+                    diff("deaths") < 10,
+                    diff("assists") >= 10,
+                    diff("vehicles") >= 5,
+                    diff("score") > 10000,
+                    diff("objective") >= 1000
+                ].map(Number)
+            };
+            var sum = function (values) {
+                return (values || []).reduce(function (a, b) {
+                    return a + b;
+                }, 0);
+            };
+            // all goals must come from the same round, so keep only the best round
+            for (var id in round) {
+                if (sum(round[id]) > sum(best[id])) best[id] = round[id];
+            }
+        }
+        progress.last = now;
+        return progress;
     },
 
     /**
