@@ -33,7 +33,7 @@
 }
 
 .serverguide-bodycells.favorite .common-gameicon{
-    background: url("http://battlelog-cdn.battlefield.com/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
+    background: url("https://cdn.battlelog.com/bl-cdn/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
     background-position: -42px -112px;
     width:14px;
     height:14px;
@@ -110,7 +110,7 @@
     height:19px;
     right:5px;
     top:5px;
-    background-image: url(http://battlelog-cdn.battlefield.com/public/coop/difficulty-sprite.png?v=7310);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/coop/difficulty-sprite.png?v=7310);
 }
 
 
@@ -314,7 +314,7 @@ button.bblog-red,
 }
 
 .profile-stats-type-container td div.bblog-shots .shots span{
-    background: url("http://battlelog-cdn.battlefield.com/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
+    background: url("https://cdn.battlelog.com/bl-cdn/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
     background-position: -70px -14px;
     height:14px;
     width:14px;
@@ -324,7 +324,7 @@ button.bblog-red,
 }
 
 .profile-stats-type-container td div.bblog-shots .hs span{
-    background: url("http://battlelog-cdn.battlefield.com/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
+    background: url("https://cdn.battlelog.com/bl-cdn/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
     background-position: -28px -112px;
     height:14px;
     width:14px;
@@ -334,7 +334,7 @@ button.bblog-red,
 }
 
 .profile-stats-type-container td div.bblog-kills span{
-    background: url("http://battlelog-cdn.battlefield.com/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
+    background: url("https://cdn.battlelog.com/bl-cdn/public/profile/profile-icons.png?v=1520") no-repeat scroll 0% 0% transparent;
     background-position: -112px -56px;
     height:14px;
     width:14px;
@@ -364,7 +364,7 @@ button.bblog-red,
 .kit-all.kit-vifv span,
 .kit-all.kit-ma span,
 .kit-all.kit-td span{
-    background-image: url(http://battlelog-cdn.battlefield.com/public/profile/bf3/kit-icons.png?v=2930);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/profile/bf3/kit-icons.png?v=2930);
     background-position: -1px -101px;
     width:16px;
     height:16px;
@@ -564,7 +564,7 @@ button.bblog-red,
 }
 
 .bblog-sightVideos .video:hover{
-    background-image: url(http://battlelog-cdn.battlefield.com/public/about/b2k/b2k-info-bg.jpg?v=3173239);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/about/b2k/b2k-info-bg.jpg?v=3173239);
 }
 
 .bblog-sightVideos .video video{

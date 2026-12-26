@@ -19,7 +19,7 @@
 }
 
 .bblog-checkbox{
-    background-image: url(http://battlelog-cdn.battlefield.com/public/serverguide/icon-checkbox-2.png?v=6170);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/serverguide/icon-checkbox-2.png?v=6170);
     background-position: 0 -297px;
     width:13px;
     height:16px;
@@ -130,7 +130,7 @@ span.bblog-button{
     width:12px;
     height:12px;
     background-position: 0px -24px;
-    background-image: url(http://battlelog-cdn.battlefield.com/public/base/shared/row_icon_collapse_expand.png?v=7310);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/base/shared/row_icon_collapse_expand.png?v=7310);
 }
 
 .bblog-minimize:hover{
@@ -217,7 +217,7 @@ span.bblog-badge{
     display: inline-block;
     width:13px;
     height:13px;
-    background-image: url(http://battlelog-cdn.battlefield.com/public/base/shared/row_icon_chat.png?v=3173239);
+    background-image: url(https://cdn.battlelog.com/bl-cdn/public/base/shared/row_icon_chat.png?v=3173239);
     background-position: 0px -26px;
     cursor:pointer;
 }
@@ -408,7 +408,7 @@ span.bblog-badge{
     height:10px;
     top:1px;
     margin-right: 4px;
-    background: url(http://battlelog-cdn.battlefield.com/cdnprefix/5d22da678b1572e00b/public/serverbrowserwarsaw/icon-checkbox-4.png) 0px -301px;
+    background: url(https://cdn.battlelog.com/bl-cdn/cdnprefix/5d22da678b1572e00b/public/serverbrowserwarsaw/icon-checkbox-4.png) 0px -301px;
 }
 
 #bblog-sidebar .ads{
