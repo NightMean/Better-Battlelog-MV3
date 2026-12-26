@@ -1,54 +1,46 @@
-![Header](https://github.com/brainfoolong/better-battlelog/raw/master/images/github-header.jpg)
+<div align="center">
+  <img src="shared/img/icon128.png" alt="Better Battlelog icon" width="110">
+  <h1>Better Battlelog MV3</h1>
+  <p>The Better Battlelog (BBLog) 5.3.2 browser extension for current Chrome versions. It adds true player counts, server filters, weapon data, themes and plugins to Battlelog for Battlefield 3, Battlefield 4 and Battlefield Hardline.</p>
+</div>
 
-> [!NOTE]
->  This is a fork of [Razer2015/better-battlelog](https://github.com/Razer2015/better-battlelog), which is a fork of [brainfoolong/better-battlelog](https://github.com/brainfoolong/better-battlelog).
+## Requirements
 
-> [!IMPORTANT]
-> We are using the v5.3.2 code archived on [this third-party extension distribution site](https://chrome-stats.com/d/better-battlelog-fix-bblog/download).
+- Chrome 95 or later, or another Chromium browser that loads Manifest V3 extensions
+- A Battlelog account. BBLog starts only after you log in.
 
-# Better Battlelog - Worldwide Leading Battlelog Browser Addon (It will ever be)
+## Install
 
-All good things come to an end. So does BBLog. This repository hold legacy code, website data, forums and some other nostalgia stuff.
+1. Download or clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Select **Load unpacked** and choose the repository folder.
+4. Reload any open Battlelog page.
 
-## Update July 2022
+Keep the folder. Chrome loads the extension from it each time it starts.
 
-Chrome Store have updated extension rules and the old source code of the extension is no longer compliant with this rules. There will be no update from our side, so installing the extension from chrome web store is now impossible.
+## Move from the Manifest V2 version
 
-But there is a workaround. You can use https://github.com/yakisova41/better-battlelog-mv3/raw/master/versions/bblog.zip and install it with this method here  https://github.com/brainfoolong/better-battlelog/issues/7
+The two versions store their settings separately, so move them once:
 
-## How to install on firefox
+1. On Battlelog, open the **Better Battlelog** tab at the left edge and export the settings.
+2. Turn off the old extension. Two active copies add everything twice.
+3. Install this version, open the same tab and import the file.
 
-There is also a latest firefox version that should work in https version of battlelog.
-Download [bblog.xpi](https://github.com/brainfoolong/better-battlelog/raw/master/versions/4.9.3/bblog.xpi).
-Goto firefox -> addons -> drop the XPI file into that window or goto the gear symbol and load extension from file
+## Differences from the Manifest V2 version
 
+- The features are the same. The BF3 weapon charts are now drawn locally, because Google closed the service that supplied them.
+- Settings are in `chrome.storage.local`. There is no background script.
+- The Google Charts loader is included. It still downloads the chart library from Google.
 
-## Contribute to BBLog
+BBLog still gets its version check, theme and plugin gallery, the code editor and the extended weapon information from `irussao.github.io`. The gallery request includes your soldier ID. Plugins and themes that you add load from their own addresses. Add only sources that you trust, because plugins run in your Battlelog session.
 
-Nope. There is nothing to contribute to anymore. You should've came sometime between December 2011 and May 2018 :)
+## Credits
 
-## All versions
+- [brainfoolong/better-battlelog](https://github.com/brainfoolong/better-battlelog): the original extension
+- [Razer2015/better-battlelog](https://github.com/Razer2015/better-battlelog): HTTPS fixes and true player counts
+- [irussao/BBLogPlugins](https://github.com/irussao/BBLogPlugins): version 5.3.2 and the extended weapon information
+- [yakisova41/better-battlelog-mv3](https://github.com/yakisova41/better-battlelog-mv3): the first Manifest V3 port of 5.3.2, and the base of this repository
 
-Head to directory [versions](https://github.com/yakisova41/better-battlelog-mv3/blob/master/versions) for all ever released versions. I definetely do not recommend to take out any code reference from this, it's older than what is good for you.
+## License
 
-## Visit our last, once and for all, website
-
-(Half true, see forums bellow) - To check out what this state of the art community have done in the 6 1/2 years of active action -> [Great people deserve great respect](https://getbblog.com)
-
-## Visit legacy read only forums
-
-All things what we ever have talked about are still here. Check this out -> [Forums for the one's who know what great times we had, and for sure, all the others](https://getbblog.com/forums/sitemap.html).
-
-## Plugins / Themes
-
-Most plugins and themes have been developed by the community. The code for this is also in this repository and is still functioning for the extension. If you are a former plugin/theme developer and you want to remove your code from this repository, just contact me via [Issues Tracker](https://github.com/yakisova41/better-battlelog-mv3/issues) or fork, remove and do a pull request.
-
-## Questions?
-
-You can use the [Issues Tracker](https://github.com/yakisova41/better-battlelog-mv3/issues) to ask me something about the past, the present and the future.
-
-## After party support 
-
-This project took hundreds of hours of hard work and the project is already closed. But if you want to show some after party love, you can sponsor some virtual coffee/redbull, i will appriciate it. You can do this on [Patreon](https://www.patreon.com/brainfoolong) or via [PayPal](https://www.paypal.me/brainfoolong). But DO NOT forget the community behind this project. Most of them also invested much time and work. If you was an community helper and you want your support link here as well, than contact me.
-
-King regards, Roland Eigelsreiter aka Brain Foo Long
+See [LICENSE](LICENSE).
